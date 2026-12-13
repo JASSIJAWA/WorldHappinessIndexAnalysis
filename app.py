@@ -81,7 +81,7 @@ def render_kpi_row(filtered_df: pd.DataFrame, global_mean: float) -> None:
     col4.metric(
         "Countries Scoring > 6.0",
         f"{above_6} ({share_6:.1f}%)",
-        f"Low: {low_row['Country name']} ({low_row['Ladder score']:.2f})",
+        f"Low: {low_row['Ladder score']:.2f} ({low_row['ISO3']})",
         delta_color="off",
     )
 
@@ -362,8 +362,15 @@ def main() -> None:
         all_regions = sorted(df["Region"].unique().tolist())
         selected_regions = st.multiselect("World Regions", options=all_regions, default=all_regions)
 
-        min_s, max_s = float(df["Ladder score"].min()), float(df["Ladder score"].max())
-        score_range = st.slider("Ladder Score Range", min_value=round(min_s, 2), max_value=round(max_s, 2), value=(round(min_s, 2), round(max_s, 2)))
+        slider_min = float(np.floor(df["Ladder score"].min() * 100) / 100)
+        slider_max = float(np.ceil(df["Ladder score"].max() * 100) / 100)
+        score_range = st.slider(
+            "Ladder Score Range",
+            min_value=slider_min,
+            max_value=slider_max,
+            value=(slider_min, slider_max),
+            step=0.01,
+        )
 
         all_segments = df["Segment"].unique().tolist()
         selected_segments = st.multiselect("Well-Being Segments", options=all_segments, default=all_segments)

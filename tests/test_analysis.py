@@ -95,3 +95,5 @@ def test_streamlit_app_renders_cleanly() -> None:
     at.run()
     assert not at.exception
     assert len(at.metric) >= 4
+    assert at.metric[0].value == "143 / 143"
+    assert at.metric[2].value == "Finland"
